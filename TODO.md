@@ -6,7 +6,8 @@
       (de lijst met opties en uitklapsecties wordt lang, zeker sinds Postverwerking).
 
 ## Wensen
-- [ ] Live testen: "Einde consult en afhandelen" klikt Bricks' afsluitknop (knop:CLOSE / "Sluit dossier")
+- [ ] Live testen: Tandem-opsplitsvraag met nieuwe structuur (label een niveau hoger dan input)
+- [ ] Live testen: "Gebeurd en sluit dossier" (was "Einde consult en afhandelen") klikt Bricks' afsluitknop (knop:CLOSE / "Sluit dossier")
 - [ ] Live testen: Tandem-vraag "Dit verslag verlaten?" wordt bij nieuwe opname vanuit Bricks weggeklikt (Verlaten en verwijderen)
 - [ ] Live testen: Opslaan-knop (⌘↵) onder de SOEP in het journaal (optie soepOpslaanKnop) — slaat Bricks' Shift+Enter-route aan
 - [ ] Live testen: groep Indifferente middelen (tube-icoon) — vaseline, cetomacrogol, lanette, zinkoxide, ureum

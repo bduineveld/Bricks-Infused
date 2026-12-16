@@ -1500,7 +1500,7 @@ function declareer_nietMeteenOpGebeurdZetten(headerDiv) {
         btn.className = 'btn btn-widget btn-secondary btn-einde-consult';
         btn.textContent = '';
         btn.appendChild(document.createTextNode('✅ '));
-        btn.appendChild(document.createTextNode('Einde consult en afhandelen'));
+        btn.appendChild(document.createTextNode('Gebeurd en sluit dossier'));
         btn.addEventListener('click', function() {
             //zet weer op consult afgehandeld
             if (declareer_opGebeurdCheckbox) {

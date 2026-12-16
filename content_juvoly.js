@@ -283,17 +283,35 @@ function juvoly_splitDialog() {
     juvoly_isVisible(d) && [...d.querySelectorAll('h1, h2, h3')].some((h) => /opsplitsen/i.test(juvoly_clean(h.textContent)))) || null;
 }
 
+/**
+ * Label ("Verslag 1", …) bij een invoerveld van de opsplits-vraag. Eerst via label[for=id]; anders het
+ * dichtstbijzijnde label hogerop (sinds dec 2026 staat het input in een eigen div, het label een niveau hoger).
+ */
+function juvoly_splitLabel(input, dialog) {
+  if (input.id) {
+    const viaFor = [...dialog.querySelectorAll('label')].find((l) => l.getAttribute('for') === input.id);
+    if (viaFor) return viaFor;
+  }
+  let el = input.parentElement;
+  for (let i = 0; i < 4 && el && el !== dialog; i++, el = el.parentElement) {
+    if (el.querySelectorAll('input').length > 1) break; // niet bij het label van een ander onderwerp uitkomen
+    const label = el.querySelector('label');
+    if (label) return label;
+  }
+  return null;
+}
+
 function juvoly_splitInputs(dialog) {
-  // Inputs hebben geen type-attribuut; elk staat naast zijn label ("Verslag 1", …)
+  // Inputs hebben geen type-attribuut; elk hoort bij een label ("Verslag 1", …)
   return [...dialog.querySelectorAll('input')].filter((i) =>
-    !i.disabled && (!i.type || i.type === 'text') && i.parentElement && i.parentElement.querySelector('label'));
+    !i.disabled && (!i.type || i.type === 'text') && !!juvoly_splitLabel(i, dialog));
 }
 
 function juvoly_splitInfo() {
   const dialog = juvoly_splitDialog();
   if (!dialog) return { ok: false, error: 'Geen opsplits-vraag open in Tandem.' };
   const items = juvoly_splitInputs(dialog).map((input) => ({
-    label: juvoly_clean(input.parentElement.querySelector('label').textContent),
+    label: juvoly_clean(juvoly_splitLabel(input, dialog).textContent),
     value: input.value || ''
   }));
   return { ok: true, items };
