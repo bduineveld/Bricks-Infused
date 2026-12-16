@@ -1529,11 +1529,16 @@ function declareer_venster() {
 }
 
 function declareer_knoppenbalk() {
+    // Eerst de vaste plek (rechts in de knoppenbalk, waar de knop altijd stond).
+    const vast = document.querySelector('.declaratie-content-container .widget-btnbar .buttonbar .right');
+    if (vast) return vast;
     const venster = declareer_venster();
     if (!venster) return null;
-    const knop = venster.querySelector('button[data-training^="knop:"]');
-    if (knop) return knop.parentElement;
-    return venster.querySelector('.widget-btnbar .buttonbar .right, .buttonbar .right');
+    const rechts = venster.querySelector('.buttonbar .right');
+    if (rechts) return rechts;
+    // Anders: naast de afsluitknop van Bricks (niet zomaar de eerste knop:…, die kan links staan).
+    const afsluiten = declareer_afsluitKnop();
+    return afsluiten ? afsluiten.parentElement : null;
 }
 
 // De knop die het consult afsluit. Voorkeur: Bricks' vaste code knop:CLOSE (tekst was "Einde consult",
