@@ -1493,7 +1493,7 @@ function declareer_nietMeteenOpGebeurdZetten(headerDiv) {
         }
     });
     // knop toevoegen "einde consult en afhandelen"
-    const btnbarRight = document.querySelector('.declaratie-content-container .widget-btnbar .buttonbar .right');
+    const btnbarRight = declareer_knoppenbalk();
     if (btnbarRight && !btnbarRight.querySelector('.btn-einde-consult')) {
         const btn = document.createElement('button');
         btn.setAttribute('data-button', 'true');
@@ -1510,15 +1510,45 @@ function declareer_nietMeteenOpGebeurdZetten(headerDiv) {
                     input.dispatchEvent(new Event('change', { bubbles: true }));
                 }
             }
-            // Zoek en klik de knop 'Einde consult' in btnbarRight
-            const eindeConsultBtn = Array.from(btnbarRight.querySelectorAll('button')).find(b => b.textContent.trim() === 'Einde consult');
-            if (eindeConsultBtn) {
-                eindeConsultBtn.click();
-            }
+            // Bij de klik opnieuw zoeken: Bricks kan de balk intussen opnieuw getekend hebben.
+            const afsluiten = declareer_afsluitKnop();
+            if (afsluiten) afsluiten.click();
+            else console.warn('Bricks Infused: knop om het consult af te sluiten niet gevonden in Declareren');
         });
         btnbarRight.appendChild(btn);
     }
     
+}
+
+// De knoppen van Bricks in het Declareren-venster ("No show", "Consult continueren", "Sluit dossier", …).
+// Niet op de exacte div-structuur leunen: de balk is de ouder van Bricks' eigen knoppen met data-training="knop:…".
+function declareer_venster() {
+    const kop = Array.from(document.querySelectorAll('.modal-dialog .modal-header'))
+        .find((h) => /^Declareren/.test(h.textContent.trim()));
+    return (kop && kop.closest('.modal-dialog')) || document.querySelector('.declaratie-content-container');
+}
+
+function declareer_knoppenbalk() {
+    const venster = declareer_venster();
+    if (!venster) return null;
+    const knop = venster.querySelector('button[data-training^="knop:"]');
+    if (knop) return knop.parentElement;
+    return venster.querySelector('.widget-btnbar .buttonbar .right, .buttonbar .right');
+}
+
+// De knop die het consult afsluit. Voorkeur: Bricks' vaste code knop:CLOSE (tekst was "Einde consult",
+// sinds dec 2026 "Sluit dossier"); anders op tekst; anders de enige knop:… die geen no-show/continueren is.
+function declareer_afsluitKnop() {
+    const venster = declareer_venster();
+    if (!venster) return null;
+    const knoppen = Array.from(venster.querySelectorAll('button')).filter((b) => !b.classList.contains('btn-einde-consult'));
+    const opCode = knoppen.find((b) => /^knop:(CLOSE|EINDE|AFHANDELEN|AFSLUITEN)/i.test(b.getAttribute('data-training') || ''));
+    if (opCode) return opCode;
+    const opTekst = knoppen.find((b) => /^(einde consult|sluit dossier|afhandelen|dossier sluiten|consult afsluiten)$/i.test(b.textContent.trim()));
+    if (opTekst) return opTekst;
+    const overig = knoppen.filter((b) => /^knop:/.test(b.getAttribute('data-training') || '')
+        && !/^knop:(NOSHOW|CONTINUE)/i.test(b.getAttribute('data-training')));
+    return overig.length === 1 ? overig[0] : null;
 }
 
 let declareer_observer = new MutationObserver(() => {

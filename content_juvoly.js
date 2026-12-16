@@ -446,6 +446,27 @@ async function juvoly_ensureReady() {
   };
 }
 
+/**
+ * Tandem vraagt sinds dec 2026 bij "Nieuw consult" vanaf een verslag: "Dit verslag verlaten?"
+ * (role=alertdialog, knoppen "Blijven" / "Verlaten en verwijderen"). Wie vanuit Bricks een nieuwe opname
+ * start, wil verder: de vraag wegklikken met "Verlaten en verwijderen" (zoals vóór deze vraag gebeurde).
+ */
+function juvoly_verlatenDialog() {
+  return [...document.querySelectorAll('[role="alertdialog"], [role="dialog"]')].find((d) =>
+    /verslag verlaten/i.test(juvoly_clean(d.innerText)));
+}
+
+async function juvoly_bevestigVerlaten(timeoutMs = 2500) {
+  await juvoly_waitFor(() => !!juvoly_verlatenDialog(), timeoutMs, 100);
+  const dialog = juvoly_verlatenDialog();
+  if (!dialog) return false;
+  const knop = [...dialog.querySelectorAll('button')].find((b) =>
+    b.getAttribute('data-variant') === 'destructive' || /^Verlaten/i.test(juvoly_clean(b.innerText)));
+  if (!juvoly_click(knop)) return false;
+  await juvoly_waitFor(() => !juvoly_verlatenDialog(), 3000, 100);
+  return true;
+}
+
 /** Start een nieuw consult / opname. */
 async function juvoly_startRecording() {
   let st = juvoly_status();
@@ -467,6 +488,7 @@ async function juvoly_startRecording() {
   if (!start) {
     const nieuw = juvoly_btnByText(/^Nieuw consult$/i);
     if (juvoly_click(nieuw)) {
+      await juvoly_bevestigVerlaten();
       await juvoly_waitFor(() => {
         const p = juvoly_phase();
         return p === 'recording' || p === 'paused' || !!findStart();
@@ -486,6 +508,9 @@ async function juvoly_startRecording() {
     };
   }
   juvoly_click(start);
+  if (juvoly_verlatenDialog() || await juvoly_waitFor(() => !!juvoly_verlatenDialog(), 800, 100)) {
+    await juvoly_bevestigVerlaten(0);
+  }
   await juvoly_waitFor(() => juvoly_phase() === 'recording' || juvoly_phase() === 'paused', 20000);
   st = juvoly_status();
   if (st.phase === 'recording' || st.phase === 'paused') {

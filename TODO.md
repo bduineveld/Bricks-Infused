@@ -6,6 +6,8 @@
       (de lijst met opties en uitklapsecties wordt lang, zeker sinds Postverwerking).
 
 ## Wensen
+- [ ] Live testen: "Einde consult en afhandelen" klikt Bricks' afsluitknop (knop:CLOSE / "Sluit dossier")
+- [ ] Live testen: Tandem-vraag "Dit verslag verlaten?" wordt bij nieuwe opname vanuit Bricks weggeklikt (Verlaten en verwijderen)
 - [ ] Live testen: Opslaan-knop (⌘↵) onder de SOEP in het journaal (optie soepOpslaanKnop) — slaat Bricks' Shift+Enter-route aan
 - [ ] Live testen: groep Indifferente middelen (tube-icoon) — vaseline, cetomacrogol, lanette, zinkoxide, ureum
 - [ ] Live testen: ketenzorg-badge [DM | HA · keten ✓] / niet geregistreerd bij bloeddruk- en diabetesmedicatie in autorisatie — API-vorm geverifieerd met testpatiënt 15626 (Broekpolder)
