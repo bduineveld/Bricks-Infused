@@ -6,6 +6,7 @@
       (de lijst met opties en uitklapsecties wordt lang, zeker sinds Postverwerking).
 
 ## Wensen
+- [ ] Live testen: afzender "Dhr. R. Abou, Cardioloog" (functie met hoofdletter) → adresboekcontact Abou automatisch gekozen
 - [ ] Live testen: postverwerking stelt bij onbekende episode de bovenste episode zónder attentie (rood bolletje) voor
 - [ ] Live testen: Tandem-vraag "Blijf opnemen…" bij korte opname → Stoppen en samenvatting genereren
 - [ ] Live testen: Tandem-opsplitsvraag met nieuwe structuur (label een niveau hoger dan input)

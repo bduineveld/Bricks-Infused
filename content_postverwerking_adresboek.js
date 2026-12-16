@@ -9,9 +9,9 @@
 // toont de kaart de kandidaten als knoppen.
 
 // "dr. R. Smit, psychiater" / "R.J. van der Berg" / "Dr. A. Jansen, internist-nefroloog"
-const PV_AFZENDER_RE = /(?:\b(?:dr|drs|prof|mr|mw|dhr)\.?\s+)?((?:[A-Z]\.\s?){1,4})\s*((?:(?:van|de|der|den|ter|ten|te|op|in|'t)\s+)*[A-ZÀ-Ý][a-zà-ÿ'’]+(?:-[A-ZÀ-Ý][a-zà-ÿ'’]+)?)(?:\s*,\s*([a-zà-ÿ][a-zà-ÿ\- ]{2,40}))?/;
+const PV_AFZENDER_RE = /(?:\b(?:dr|drs|prof|mr|mw|dhr)\.?\s+)?((?:[A-Z]\.\s?){1,4})\s*((?:(?:van|de|der|den|ter|ten|te|op|in|'t)\s+)*[A-ZÀ-Ý][a-zà-ÿ'’]+(?:-[A-ZÀ-Ý][a-zà-ÿ'’]+)?)(?:\s*,\s*([A-Za-zÀ-ÿ][a-zà-ÿ\- ]{2,40}))?/;
 // Zonder initialen, wel met titel: "Dr. De Vries" (tussenvoegsel mag met hoofdletter).
-const PV_AFZENDER_TITEL_RE = /\b(?:dr|drs|prof|mr)\.?\s+((?:(?:van|de|der|den|ter|ten|te|op|in|'t)\s+)*[A-ZÀ-Ý][a-zà-ÿ'’]+(?:-[A-ZÀ-Ý][a-zà-ÿ'’]+)?)(?:\s*,\s*([a-zà-ÿ][a-zà-ÿ\- ]{2,40}))?/i;
+const PV_AFZENDER_TITEL_RE = /\b(?:dr|drs|prof|mr)\.?\s+((?:(?:van|de|der|den|ter|ten|te|op|in|'t)\s+)*[A-ZÀ-Ý][a-zà-ÿ'’]+(?:-[A-ZÀ-Ý][a-zà-ÿ'’]+)?)(?:\s*,\s*([A-Za-zÀ-ÿ][a-zà-ÿ\- ]{2,40}))?/i;
 
 // Losse regel met alleen een functie ("Orthopedisch chirurg") onder de naam.
 function pv_isFunctie(regel) {
@@ -217,7 +217,10 @@ function pv_scoorKandidaten(afzender, res) {
         // Initiaal vóór de achternaam, ook met tussenvoegsels ("R.J. van der Berg"). Een ANDERE initiaal
         // (P. Mulder tegenover K. Mulder) telt negatief en blokkeert automatisch invullen.
         const m = naam.match(new RegExp('\\b([a-z])\\.\\s*(?:[a-z]\\.\\s*)*(?:[a-z\'’]+\\s+)*' + achter.split(' ').pop()));
-        const initiaal = !m ? null : m[1] === eersteInitiaal;
+        // Ook "Abou, R." / "Abou R.J." (achternaam eerst).
+        const esc = achter.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const m2 = m ? null : naam.match(new RegExp('\\b' + esc + '\\s*,?\\s+([a-z])\\.'));
+        const initiaal = m ? m[1] === eersteInitiaal : (m2 ? m2[1] === eersteInitiaal : null);
         if (eersteInitiaal && initiaal === true) score += 3;
         if (eersteInitiaal && initiaal === false) score -= 3;
         // Specialisme: zelfde = erbij, duidelijk ander specialisme = eraf (twee K. Mulder: neuroloog/kinderarts).
