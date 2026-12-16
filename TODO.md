@@ -6,6 +6,8 @@
       (de lijst met opties en uitklapsecties wordt lang, zeker sinds Postverwerking).
 
 ## Wensen
+- [ ] Live testen: postverwerking stelt bij onbekende episode de bovenste episode zónder attentie (rood bolletje) voor
+- [ ] Live testen: Tandem-vraag "Blijf opnemen…" bij korte opname → Stoppen en samenvatting genereren
 - [ ] Live testen: Tandem-opsplitsvraag met nieuwe structuur (label een niveau hoger dan input)
 - [ ] Live testen: "Gebeurd en sluit dossier" (was "Einde consult en afhandelen") klikt Bricks' afsluitknop (knop:CLOSE / "Sluit dossier")
 - [ ] Live testen: Tandem-vraag "Dit verslag verlaten?" wordt bij nieuwe opname vanuit Bricks weggeklikt (Verlaten en verwijderen)

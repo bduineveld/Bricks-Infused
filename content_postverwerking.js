@@ -561,14 +561,24 @@ function pv_leesEpisodes(pane) {
         if (!codeEl) return;
         const code = codeEl.textContent.trim();
         const titel = rij.textContent.replace(/\s+/g, ' ').trim().replace(code, '').trim();
-        episodes.push({ code, titel, rij, radio, gekozen: radio.checked });
+        // Rood bolletje = attentie (title="Attentie"; grijs is "Geen attentie").
+        const attentie = Array.from(rij.querySelectorAll('[title]')).some((el) =>
+            /^attentie$/i.test(el.getAttribute('title').trim()));
+        episodes.push({ code, titel, rij, radio, gekozen: radio.checked, attentie });
     });
     return episodes;
 }
 
+// Standaardvoorstel als niets herkend is: de bovenste episode zonder attentie
+// (attentie-episodes zijn meestal chronisch/achtergrond). Alles attentie → de bovenste.
+function pv_standaardEpisode(episodes) {
+    const e = episodes.find((x) => !x.attentie) || episodes[0];
+    return e ? [{ episode: e, reden: 'bovenste episode zonder attentie' }] : [];
+}
+
 // --- Episode-voorstel (alleen bestaande episodes) ---------------------------------------
 // HbA1c → T90; LDL → meest recente CVRM-episode, anders T93; schildklier → T86.
-// Niets herkend: de bovenste episode (meest recente contact).
+// Niets herkend: de bovenste episode zonder attentie (zie pv_standaardEpisode).
 
 function pv_episodeVoorstellen(waarden, episodes) {
     const metCode = (code) => episodes.filter((e) => e.code.toUpperCase().startsWith(code));
@@ -583,8 +593,7 @@ function pv_episodeVoorstellen(waarden, episodes) {
         voegToe(cvrm.length ? cvrm.slice(0, 1) : metCode('T93'), 'LDL');
     }
     if (heeft('tsh') || heeft('ft4')) voegToe(metCode('T86'), 'schildklier');
-    if (!voorstellen.length) voegToe(episodes.slice(0, 1), 'laatste contact');
-    return voorstellen;
+    return voorstellen.length ? voorstellen : pv_standaardEpisode(episodes);
 }
 
 // --- Analyse ---------------------------------------------------------------------------
@@ -632,7 +641,7 @@ function pv_analyseer(bericht, episodes) {
             titel: bericht.type,
             samenvatting: bericht.samenvatting,
             voorstellen: match ? [{ episode: match, reden: 'de diagnose/conclusie in de brief' }]
-                : episodes.slice(0, 1).map((e) => ({ episode: e, reden: 'laatste contact' })),
+                : pv_standaardEpisode(episodes),
             // Nieuwe episode alleen voorstellen als er geen bestaande past.
             nieuw: match ? [] : (bericht.icpc || []),
             heeftPatient: episodes.length > 0,

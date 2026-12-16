@@ -558,8 +558,30 @@ async function juvoly_resume() {
   return { ok: true, action: 'resume', status: juvoly_status() };
 }
 
+/**
+ * Tandem vraagt sinds dec 2026 bij een opname korter dan ~30 s: "Blijf opnemen voor een betere samenvatting"
+ * (alertdialog, knoppen "Stoppen en samenvatting genereren" / "Opname hervatten"). Wie vanuit Bricks op
+ * Samenvatten klikt, wil de samenvatting: kies "Stoppen en samenvatting genereren".
+ */
+function juvoly_kortOpnameDialog() {
+  return [...document.querySelectorAll('[role="alertdialog"], [role="dialog"]')].find((d) =>
+    juvoly_isVisible(d) && /blijf opnemen/i.test(juvoly_clean(d.innerText))) || null;
+}
+
+function juvoly_klikKortOpnameWeg() {
+  const dialog = juvoly_kortOpnameDialog();
+  if (!dialog) return false;
+  const knop = [...dialog.querySelectorAll('button')].find((b) =>
+    /^Stoppen en samenvatting/i.test(juvoly_clean(b.innerText)))
+    || [...dialog.querySelectorAll('button')].find((b) => b.getAttribute('data-variant') === 'tertiary');
+  return juvoly_click(knop);
+}
+
 async function juvoly_waitForSoep(timeoutMs = 90000) {
-  await juvoly_waitFor(() => juvoly_isNotesReady() || juvoly_isSummaryFailed() || !!juvoly_splitDialog(), timeoutMs, 400);
+  await juvoly_waitFor(() => {
+    juvoly_klikKortOpnameWeg(); // kan ook pas na een tel verschijnen
+    return juvoly_isNotesReady() || juvoly_isSummaryFailed() || !!juvoly_splitDialog();
+  }, timeoutMs, 400);
   return juvoly_isNotesReady() ? juvoly_readSoepFromDom() : { S: '', O: '', E: '', P: '' };
 }
 
@@ -602,6 +624,8 @@ async function juvoly_summarize() {
     juvoly_click(summarize);
   } else if (end) {
     end.click();
+  } else if (juvoly_kortOpnameDialog()) {
+    // Vraag stond al open (bv. eerder in Tandem zelf op samenvatten geklikt)
   } else {
     return {
       ok: false,
@@ -610,6 +634,7 @@ async function juvoly_summarize() {
     };
   }
 
+  if (await juvoly_waitFor(() => !!juvoly_kortOpnameDialog(), 2000, 100)) juvoly_klikKortOpnameWeg();
   return juvoly_summaryResult('summarized');
 }
 
